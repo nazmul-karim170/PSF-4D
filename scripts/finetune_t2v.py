@@ -41,7 +41,8 @@ def main():
     if cfg.gradient_checkpointing:
         ed.unet.enable_gradient_checkpointing()
 
-    frames, kappa, names = load_scene_views(args.scene_dir, cfg.width, cfg.height, num_frames=cfg.num_frames)
+    frames, kappa, names = load_scene_views(args.scene_dir, cfg.width, cfg.height, num_frames=cfg.num_frames,
+                                           segment_len=cfg.segment_len)
     K, Fn = frames.shape[:2]
     print(f"loaded {K} views x {Fn} frames from {args.scene_dir}", flush=True)
 

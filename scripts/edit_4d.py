@@ -22,7 +22,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from psf4d.editor import T2VEditor  # noqa: E402
 from psf4d.gs4d import GS4D  # noqa: E402
 from psf4d.noise import progressive_noise  # noqa: E402
-from psf4d.views import scene_kappa  # noqa: E402
 
 VARIANTS = {
     "full": {},
@@ -86,10 +85,9 @@ def main():
     t_start = time.time()
 
     W, H = cfg.width, cfg.height
-    gs = GS4D(args.scene_dir, args.recon, cfg.gs_config)
+    gs = GS4D(args.scene_dir, args.recon, cfg.gs_config, segment_len=cfg.segment_len, num_frames=cfg.get("num_frames"))
     ed = T2VEditor(cfg.base_model, finetuned=None if args.t2v == "none" else args.t2v, use_camera=cfg.use_camera)
-    kappa = scene_kappa(args.scene_dir).cuda()
-    assert kappa.shape[0] == gs.num_views
+    kappa = gs.kappa.cuda()
     text, null = ed.encode_text([args.prompt]), ed.encode_text([""])
     log = {"prompt": args.prompt, "variant": args.variant, "stages": []}
 
@@ -127,9 +125,11 @@ def main():
         print(f"[l={l}] omega={omegas[l - 1]:.3f} done at {time.time() - t_start:.0f}s", flush=True)
 
     torch.save({"targets": targets, "renders": renders}, os.path.join(args.out, "final.pt"))
-    test = to_u8(gs.render_views(W, H, test=True))
-    torch.save(test, os.path.join(args.out, "renders_test.pt"))
-    imageio.mimwrite(os.path.join(args.out, "renders_test.mp4"), test[0].permute(0, 2, 3, 1).numpy(), fps=15, quality=8)
+    if gs.views.test_views:  # held-out camera, for inspection
+        test = to_u8(gs.render_views(W, H, test=True))
+        torch.save(test, os.path.join(args.out, "renders_test.pt"))
+        imageio.mimwrite(os.path.join(args.out, "renders_test.mp4"), test[0].permute(0, 2, 3, 1).numpy(), fps=15,
+                         quality=8)
     gs.save(os.path.join(args.out, "model"), it)
     log["total_time_s"] = time.time() - t_start
     with open(os.path.join(args.out, "edit_log.json"), "w") as f:

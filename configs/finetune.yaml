@@ -3,7 +3,8 @@ base_model: timbrooks/instruct-pix2pix
 seed: 0
 width: 512
 height: 384
-num_frames: 60          # frames per view used for the scene
+num_frames: 60          # frames per view (DyNeRF) or total frames (monocular) used for the scene
+segment_len: 24         # monocular scenes: frames per pseudo-view
 clip_length: 8          # frames per training clip
 views_per_batch: 2      # views sharing the CNM component in one batch
 window: 4               # w: frames per noise window

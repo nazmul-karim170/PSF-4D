@@ -4,6 +4,7 @@ gs_config: configs/4dgs/dynerf.py
 seed: 0
 width: 512              # T2V editing resolution
 height: 384
+segment_len: 24         # monocular scenes: frames per pseudo-view
 num_steps: 10           # DDIM steps for a full-noise pass
 text_scale: 7.5
 image_scale: 1.5
