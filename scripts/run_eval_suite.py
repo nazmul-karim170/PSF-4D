@@ -32,6 +32,7 @@ def main():
     ap.add_argument("--edits", nargs="*", default=None, help="subset of edit ids")
     ap.add_argument("--edit_config", default="configs/edit.yaml")
     ap.add_argument("--tag", default="", help="suffix for the edit output dirs (tuning runs)")
+    ap.add_argument("--rerun_incomplete", action="store_true", help="redo runs that started but did not finish")
     ap.add_argument("overrides", nargs="*", help="key=value overrides passed to edit_4d.py")
     args = ap.parse_args()
     P = OmegaConf.load(os.path.join(ROOT, args.prompts))
@@ -65,6 +66,10 @@ def main():
                 if not ok:
                     continue
             out = os.path.join(runs, "edits", f"{e.id}_{variant}{args.tag}")
+            if os.path.exists(os.path.join(out, "edit_config.yaml")) and not os.path.exists(os.path.join(out, "final.pt")) \
+                    and not args.rerun_incomplete:
+                print(f"skip {out}: in progress in another worker (use --rerun_incomplete to redo)", flush=True)
+                continue
             if not os.path.exists(os.path.join(out, "final.pt")):
                 ok = sh([py, "scripts/edit_4d.py", "--config", args.edit_config, "--scene_dir", scene_dir,
                          "--recon", recon, "--t2v", t2v, "--prompt", e.instruction, "--out", out,
