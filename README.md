@@ -2,7 +2,7 @@
 
 **Edit a moving scene with Qwen-Image 2.1, then render the edited scene from different cameras.**
 
-[Watch the interactive comparisons](https://nazmul-karim170.github.io/PSF-4D/) · [Run PSF-4D locally](#run-psf-4d) · [Computers & Graphics article](https://www.sciencedirect.com/science/article/abs/pii/S0097849326001160)
+[Watch the interactive comparisons](https://nazmul-karim170.github.io/PSF-4D/) · [Industry applications](#industry-applications) · [Run PSF-4D locally](#run-psf-4d) · [Computers & Graphics article](https://www.sciencedirect.com/science/article/abs/pii/S0097849326001160)
 
 [![Two views of the same Coffee Martini frame, showing the original render, diffusion targets, the first Gaussian fit, and the refined 4D render](docs/assets/martini-edit-stages.webp)](https://nazmul-karim170.github.io/PSF-4D/)
 
@@ -18,6 +18,19 @@ The [browser showcase](https://nazmul-karim170.github.io/PSF-4D/) plays pre-rend
 | Cut Roasted Beef | Royal-blue shirt |
 | Flame Steak | Van Gogh-style oil painting |
 | Cook Spinach | Shiny silver statue |
+
+## Industry applications
+
+PSF-4D gives a team one edited moving scene it can render from multiple cameras. The demos below illustrate workflows that start with a synchronized multiview capture.
+
+| Workflow | What a team could try | Demo |
+| --- | --- | --- |
+| VFX and virtual production | Review a wardrobe color change across camera angles during look development. | [Blue-shirt comparison](https://nazmul-karim170.github.io/PSF-4D/media/comparison.mp4?rev=qwen21) |
+| Immersive exhibits and XR | Restyle a captured performance and render the new look from viewpoints chosen for the experience. | [Painterly kitchen render](https://nazmul-karim170.github.io/PSF-4D/media/flame-1-after.mp4?rev=qwen21) |
+| Digital human look development | Preview a surface treatment on a moving performer and inspect it from a camera held out of the edit fit. | [Bronze treatment from the held-out camera](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4?rev=qwen21) |
+| Computer vision evaluation | Compare model predictions on original and edited renders at matched camera poses and times to test sensitivity to appearance changes. | [Original](https://nazmul-karim170.github.io/PSF-4D/media/spinach-1-before.mp4?rev=qwen21) · [Silver treatment](https://nazmul-karim170.github.io/PSF-4D/media/spinach-1-after.mp4?rev=qwen21) |
+
+The showcase uses Qwen-Image 2.1, which requires a separate license for commercial use. The sample footage is available under CC BY-NC 4.0. [Qwen license](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE) · [N3DV dataset terms](https://github.com/facebookresearch/Neural_3D_Video/blob/main/LICENSE)
 
 ## Run PSF-4D
 
