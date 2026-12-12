@@ -195,7 +195,7 @@ Open [localhost:7860](http://127.0.0.1:7860). Choose a prompt or type your own. 
 | Step | What the implementation does |
 | --- | --- |
 | Render the source | Render the unedited Gaussians at the same times from the scene's training cameras. [`gs4d.py`](psf4d/gs4d.py) |
-| Propose edits that agree | Adjacent Noise Modulation correlates the noise for nearby frames. Cross-view Noise Modulation shares part of the noise across cameras. The InstructPix2Pix configuration can also use a learned camera embedding. These signals help the same appearance edit carry across time and views. [`noise.py`](psf4d/noise.py) · [Qwen adapter](psf4d/backbones/qwen21.py) |
+| Propose edits that agree | The auto-regressive noise model (ANM) correlates noise across consecutive frame windows. The cross-view noise model (CNM) shares part of the noise across cameras. The InstructPix2Pix configuration can also use a learned camera embedding. These signals help the same appearance edit carry across time and views. [`noise.py`](psf4d/noise.py) · [Qwen adapter](psf4d/backbones/qwen21.py) |
 | Write the edit into Gaussians | Fit one dynamic Gaussian model to all the edited targets, then render it to see how the edit looks from each camera. [`gs4d.py`](psf4d/gs4d.py) |
 | Refine from the new renders | Use renders from the latest fit as the starting point for the next set of diffusion targets. Fit again, then save the final model and render the held-out camera. [`edit_4d.py`](scripts/edit_4d.py) |
 
