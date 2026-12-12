@@ -44,8 +44,29 @@ def save_preview(path, frames_u8, views=(0, 5, 10, 15), fps=15):
     imageio.imwrite(path.replace(".mp4", ".png"), row[0].permute(1, 2, 0).numpy())
 
 
-def edit_round(ed, renders, cond_renders, kappa, text, null, cfg, strength, seed, omega=None):
+def edit_round_backbone(renders, cond_renders, prompt, cfg, strength, seed, omega, log):
+    """Same round with an optional backbone (psf4d/backbones), run in its own Python environment."""
+    import subprocess
+    import tempfile
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    job = dict(backbone=cfg.backbone, renders=renders, cond=cond_renders, prompt=prompt, strength=strength,
+               omega=omega, seed=seed, use_anm=cfg.use_anm, use_cnm=cfg.use_cnm, gamma=cfg.gamma, lam=cfg.lam,
+               window=cfg.window, num_steps=cfg.get("backbone_steps"), guidance=cfg.get("backbone_guidance"),
+               model=cfg.get("backbone_model"))
+    with tempfile.TemporaryDirectory(dir=cfg.get("tmp_dir")) as tmp:
+        torch.save(job, os.path.join(tmp, "job.pt"))
+        env = dict(os.environ, PYTHONPATH=root)
+        subprocess.run([cfg.backbone_python, "-m", "psf4d.backbones.worker", "--job", os.path.join(tmp, "job.pt"),
+                        "--out", os.path.join(tmp, "out.pt")], check=True, env=env, cwd=root)
+        res = torch.load(os.path.join(tmp, "out.pt"))
+    log.setdefault("backbone_rounds", []).append({"seconds": res["seconds"], "peak_vram_gb": res["peak_vram_gb"]})
+    return res["targets"]
+
+
+def edit_round(ed, renders, cond_renders, kappa, text, null, cfg, strength, seed, omega=None, prompt=None, log=None):
     """Edit all K views. renders/cond_renders: [K,F,3,H,W] uint8. Returns uint8 targets [K,F,3,H,W]."""
+    if cfg.get("backbone", "ip2p") != "ip2p":
+        return edit_round_backbone(renders, cond_renders, prompt, cfg, strength, seed, omega, log)
     K, Fn, _, H, W = renders.shape
     g = torch.Generator(device="cuda").manual_seed(seed)
     noise = progressive_noise((K, 4, Fn, H // 8, W // 8), use_anm=cfg.use_anm, use_cnm=cfg.use_cnm,
@@ -86,16 +107,20 @@ def main():
 
     W, H = cfg.width, cfg.height
     gs = GS4D(args.scene_dir, args.recon, cfg.gs_config, segment_len=cfg.segment_len, num_frames=cfg.get("num_frames"))
-    ed = T2VEditor(cfg.base_model, finetuned=None if args.t2v == "none" else args.t2v, use_camera=cfg.use_camera)
+    log = {"prompt": args.prompt, "variant": args.variant, "backbone": cfg.get("backbone", "ip2p"), "stages": []}
     kappa = gs.kappa.cuda()
-    text, null = ed.encode_text([args.prompt]), ed.encode_text([""])
-    log = {"prompt": args.prompt, "variant": args.variant, "stages": []}
+    if cfg.get("backbone", "ip2p") == "ip2p":
+        ed = T2VEditor(cfg.base_model, finetuned=None if args.t2v == "none" else args.t2v, use_camera=cfg.use_camera)
+        text, null = ed.encode_text([args.prompt]), ed.encode_text([""])
+    else:
+        ed = text = null = None
 
     # ---------------- initialisation step (l = 0)
     orig = to_u8(gs.render_views(W, H))
     torch.save(orig, os.path.join(args.out, "renders_orig.pt"))
     save_preview(os.path.join(args.out, "renders_orig.mp4"), orig)
-    targets = edit_round(ed, orig, None, kappa, text, null, cfg, cfg.init_strength, cfg.seed)
+    targets = edit_round(ed, orig, None, kappa, text, null, cfg, cfg.init_strength, cfg.seed,
+                         prompt=args.prompt, log=log)
     save_preview(os.path.join(args.out, "targets_l0.mp4"), targets)
     print(f"[l=0] edited views in {time.time() - t_start:.0f}s", flush=True)
     it = cfg.gs_start_iteration
@@ -114,7 +139,7 @@ def main():
     for l in range(1, L + 1):
         cond = renders if cfg.refine_image_cond == "edited" else orig
         targets = edit_round(ed, renders, cond, kappa, text, null, cfg, cfg.refine_strength, cfg.seed + l,
-                             omega=float(omegas[l - 1]))
+                             omega=float(omegas[l - 1]), prompt=args.prompt, log=log)
         save_preview(os.path.join(args.out, f"targets_l{l}.mp4"), targets)
         gs.train_on_targets(targets, cfg.gs_iters_refine, cfg.gs_width, cfg.gs_height, start_iteration=it,
                              batch_size=cfg.gs_batch_size)
