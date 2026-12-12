@@ -4,9 +4,9 @@
 
 [Watch the interactive comparisons](https://nazmul-karim170.github.io/PSF-4D/) · [Industry applications](#industry-applications) · [Run PSF-4D locally](#run-psf-4d) · [Computers & Graphics article](https://www.sciencedirect.com/science/article/abs/pii/S0097849326001160)
 
-[![Two views of the same Coffee Martini frame, showing the original render, diffusion targets, the first Gaussian fit, and the refined 4D render](docs/assets/martini-edit-stages.webp)](https://nazmul-karim170.github.io/PSF-4D/)
+[![Initial and final Qwen edit targets at Coffee Martini frame 20, shown from cameras 01 and 13](docs/assets/martini-edit-stages.webp)](https://nazmul-karim170.github.io/PSF-4D/)
 
-*“Turn the man into a polished bronze statue.” Both rows show source frame 20 from the same Qwen run. The last column comes from rendering one edited 4D Gaussian scene. [Watch the synchronized camera views](https://nazmul-karim170.github.io/PSF-4D/) or [play the held-out camera render](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4?rev=qwen21).*
+*“Turn the man into a polished bronze statue.” The two columns show the initial and final Qwen targets at source frame 20. These images supervise the Gaussian fits. [See the refinement audit](#refinement-audit). [Watch the synchronized camera views](https://nazmul-karim170.github.io/PSF-4D/) or [play the held-out camera render](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4?rev=qwen21).*
 
 ## Try an example
 
@@ -18,6 +18,22 @@ The [browser showcase](https://nazmul-karim170.github.io/PSF-4D/) plays pre-rend
 | Cut Roasted Beef | Royal-blue shirt |
 | Flame Steak | Van Gogh-style oil painting |
 | Cook Spinach | Shiny silver statue |
+
+## Refinement audit
+
+Each cell shows the **first Gaussian fit → refined Gaussian fit** on the four Qwen showcase scenes. PSNR, SSIM, and AlexNet LPIPS use the same initial Qwen targets as the reference for both fits, with four cameras and four sampled times per scene. Held-out CLIP is the mean ViT-L/14 cosine similarity to an edit caption over 12 frames from camera 00.
+
+| Scene | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | Held-out CLIP ↑ |
+| --- | ---: | ---: | ---: | ---: |
+| Coffee Martini | 26.90 → 25.38 | 0.914 → 0.872 | 0.064 → 0.111 | 0.2665 → 0.2754 |
+| Cut Roasted Beef | 28.50 → 27.25 | 0.924 → 0.897 | 0.045 → 0.074 | 0.2584 → 0.2657 |
+| Flame Steak | 28.18 → 24.20 | 0.859 → 0.686 | 0.098 → 0.214 | 0.2748 → 0.2478 |
+| Cook Spinach | 27.71 → 25.39 | 0.912 → 0.859 | 0.067 → 0.116 | 0.2780 → 0.2850 |
+| **Mean** | **27.82 → 25.56** | **0.902 → 0.829** | **0.069 → 0.129** | **0.2694 → 0.2685** |
+
+Refinement reduced fidelity to the initial targets in all four scenes. The final targets themselves had 13–37% weaker average luminance gradients, consistent with the softer details in the comparison figure. Held-out text alignment improved on the three localized edits and dropped on Flame Steak, the stylization example.
+
+Against the **updated** Qwen targets, mean PSNR rose from 27.90 to 31.09 dB. That measures how closely the refined scene matches its new supervision. For a repeat comparison, run the Qwen preset with `save_stage0=true` to retain the uncompressed first-fit renders and initial targets.
 
 ## Industry applications
 
