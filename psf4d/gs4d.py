@@ -84,7 +84,7 @@ class GS4D:
 
     def train_on_targets(self, targets: torch.Tensor, iterations: int, width: int, height: int,
                          start_iteration: int = 12000, batch_size: Optional[int] = None, lambda_dssim: float = 0.0,
-                         log_every: int = 500):
+                         log_every: int = 500, view_indices=None, frame_indices=None):
         """Continue fine-stage training on edited views.
 
         targets: [K, F, 3, h, w] uint8 or float in [0, 1]; resized to (height, width) on the fly.
@@ -94,7 +94,9 @@ class GS4D:
         g.training_setup(self.opt)
         bs = batch_size or self.opt.batch_size
         K, Fn = targets.shape[:2]
-        cams = [[self.camera(v, f, width, height) for f in range(Fn)] for v in range(K)]
+        view_indices = range(K) if view_indices is None else view_indices
+        frame_indices = range(Fn) if frame_indices is None else frame_indices
+        cams = [[self.camera(v, f, width, height) for f in frame_indices] for v in view_indices]
         # resize all targets once and keep them on the GPU as uint8
         tgt = torch.empty((K, Fn, 3, height, width), dtype=torch.uint8, device="cuda")
         for v in range(K):

@@ -1,0 +1,13 @@
+# Qwen-Image 2.1 appearance-edit preset. The reconstruction remains dynamic.
+backbone: qwen21
+backbone_device: cuda
+use_camera: false
+width: 256
+height: 192
+backbone_steps: 16
+target_views: 4
+target_frames: 4
+gs_iters_init: 1200
+gs_iters_refine: 600
+refine_steps: 1
+save_stage0: false

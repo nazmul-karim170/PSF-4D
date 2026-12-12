@@ -4,34 +4,35 @@
       "id": "beef",
       "title": "Cutting roast beef",
       "source": "N3DV · Cut roasted beef",
-      "poster": "media/beef-poster.webp",
+      "poster": "media/beef-poster.webp?rev=qwen21",
       "edits": [
         {
           "label": "Blue clothes",
-          "prompt": "Give his clothes blue color",
-          "note": "Local rerun · full configuration",
+          "prompt": "Recolor only the shirt of the person cutting roast beef to saturated royal blue. Keep the rest of the image unchanged.",
+          "note": "Qwen-Image 2.1 · 4 sampled times · 1 refinement pass",
           "views": [
             {
-              "label": "Camera view 1",
-              "before": "media/beef-1-before.mp4",
-              "after": "media/beef-1-after.mp4"
+              "label": "Camera 01",
+              "before": "media/beef-1-before.mp4?rev=qwen21",
+              "after": "media/beef-1-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 2",
-              "before": "media/beef-2-before.mp4",
-              "after": "media/beef-2-after.mp4"
+              "label": "Camera 08",
+              "before": "media/beef-2-before.mp4?rev=qwen21",
+              "after": "media/beef-2-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 3",
-              "before": "media/beef-3-before.mp4",
-              "after": "media/beef-3-after.mp4"
+              "label": "Camera 14",
+              "before": "media/beef-3-before.mp4?rev=qwen21",
+              "after": "media/beef-3-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 4",
-              "before": "media/beef-4-before.mp4",
-              "after": "media/beef-4-after.mp4"
+              "label": "Camera 20",
+              "before": "media/beef-4-before.mp4?rev=qwen21",
+              "after": "media/beef-4-after.mp4?rev=qwen21"
             }
-          ]
+          ],
+          "model": "Qwen/Qwen-Image-2.1"
         }
       ]
     },
@@ -39,34 +40,35 @@
       "id": "coffee",
       "title": "Mixing a martini",
       "source": "N3DV · Coffee martini",
-      "poster": "media/coffee-poster.webp",
+      "poster": "media/coffee-poster.webp?rev=qwen21",
       "edits": [
         {
           "label": "Bronze statue",
-          "prompt": "Turn him into bronze statue",
-          "note": "Local rerun · full configuration",
+          "prompt": "Turn the man into a polished bronze statue. Preserve his pose, clothes shape, the countertop and the kitchen.",
+          "note": "Qwen-Image 2.1 · 4 sampled times · 1 refinement pass",
           "views": [
             {
-              "label": "Camera view 1",
-              "before": "media/coffee-1-before.mp4",
-              "after": "media/coffee-1-after.mp4"
+              "label": "Camera 01",
+              "before": "media/coffee-1-before.mp4?rev=qwen21",
+              "after": "media/coffee-1-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 2",
-              "before": "media/coffee-2-before.mp4",
-              "after": "media/coffee-2-after.mp4"
+              "label": "Camera 07",
+              "before": "media/coffee-2-before.mp4?rev=qwen21",
+              "after": "media/coffee-2-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 3",
-              "before": "media/coffee-3-before.mp4",
-              "after": "media/coffee-3-after.mp4"
+              "label": "Camera 13",
+              "before": "media/coffee-3-before.mp4?rev=qwen21",
+              "after": "media/coffee-3-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 4",
-              "before": "media/coffee-4-before.mp4",
-              "after": "media/coffee-4-after.mp4"
+              "label": "Camera 20",
+              "before": "media/coffee-4-before.mp4?rev=qwen21",
+              "after": "media/coffee-4-after.mp4?rev=qwen21"
             }
-          ]
+          ],
+          "model": "Qwen/Qwen-Image-2.1"
         }
       ]
     },
@@ -74,34 +76,35 @@
       "id": "flame",
       "title": "Flaming steak",
       "source": "N3DV · Flame steak",
-      "poster": "media/flame-poster.webp",
+      "poster": "media/flame-poster.webp?rev=qwen21",
       "edits": [
         {
           "label": "Van Gogh painting",
-          "prompt": "Turn him into Van Gogh's Painting",
-          "note": "Local rerun · full configuration",
+          "prompt": "Render this scene as an oil painting in a Van Gogh style. Preserve the person, flame, kitchen layout and camera angle.",
+          "note": "Qwen-Image 2.1 · 4 sampled times · 1 refinement pass",
           "views": [
             {
-              "label": "Camera view 1",
-              "before": "media/flame-1-before.mp4",
-              "after": "media/flame-1-after.mp4"
+              "label": "Camera 01",
+              "before": "media/flame-1-before.mp4?rev=qwen21",
+              "after": "media/flame-1-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 2",
-              "before": "media/flame-2-before.mp4",
-              "after": "media/flame-2-after.mp4"
+              "label": "Camera 07",
+              "before": "media/flame-2-before.mp4?rev=qwen21",
+              "after": "media/flame-2-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 3",
-              "before": "media/flame-3-before.mp4",
-              "after": "media/flame-3-after.mp4"
+              "label": "Camera 14",
+              "before": "media/flame-3-before.mp4?rev=qwen21",
+              "after": "media/flame-3-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 4",
-              "before": "media/flame-4-before.mp4",
-              "after": "media/flame-4-after.mp4"
+              "label": "Camera 20",
+              "before": "media/flame-4-before.mp4?rev=qwen21",
+              "after": "media/flame-4-after.mp4?rev=qwen21"
             }
-          ]
+          ],
+          "model": "Qwen/Qwen-Image-2.1"
         }
       ]
     },
@@ -109,34 +112,35 @@
       "id": "spinach",
       "title": "Cooking spinach",
       "source": "N3DV · Cook spinach",
-      "poster": "media/spinach-poster.webp",
+      "poster": "media/spinach-poster.webp?rev=qwen21",
       "edits": [
         {
           "label": "Silver statue",
-          "prompt": "Turn him into silver statue",
-          "note": "Local rerun · camera positional encoding disabled",
+          "prompt": "Turn the person cooking spinach into a shiny silver statue. Preserve his pose, the cooking utensils and kitchen.",
+          "note": "Qwen-Image 2.1 · 4 sampled times · 1 refinement pass",
           "views": [
             {
-              "label": "Camera view 1",
-              "before": "media/spinach-1-before.mp4",
-              "after": "media/spinach-1-after.mp4"
+              "label": "Camera 01",
+              "before": "media/spinach-1-before.mp4?rev=qwen21",
+              "after": "media/spinach-1-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 2",
-              "before": "media/spinach-2-before.mp4",
-              "after": "media/spinach-2-after.mp4"
+              "label": "Camera 07",
+              "before": "media/spinach-2-before.mp4?rev=qwen21",
+              "after": "media/spinach-2-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 3",
-              "before": "media/spinach-3-before.mp4",
-              "after": "media/spinach-3-after.mp4"
+              "label": "Camera 14",
+              "before": "media/spinach-3-before.mp4?rev=qwen21",
+              "after": "media/spinach-3-after.mp4?rev=qwen21"
             },
             {
-              "label": "Camera view 4",
-              "before": "media/spinach-4-before.mp4",
-              "after": "media/spinach-4-after.mp4"
+              "label": "Camera 20",
+              "before": "media/spinach-4-before.mp4?rev=qwen21",
+              "after": "media/spinach-4-after.mp4?rev=qwen21"
             }
-          ]
+          ],
+          "model": "Qwen/Qwen-Image-2.1"
         }
       ]
     }

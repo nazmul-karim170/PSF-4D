@@ -28,8 +28,8 @@ gs_height: 507
 gs_batch_size: 1
 save_stage0: true
 # ---- optional modern backbones (psf4d/backbones); ip2p = paper editor (psf4d/editor.py)
-backbone: ip2p              # ip2p | flux2-klein | wan-vace
-backbone_python: python     # interpreter of the environment with requirements-backbones.txt
+backbone: ip2p              # ip2p | qwen21 | flux2-klein | wan-vace
+backbone_python: python     # interpreter for the selected optional backbone
 backbone_model: null        # default: black-forest-labs/FLUX.2-klein-4B / Wan-AI/Wan2.1-VACE-1.3B-diffusers
 backbone_steps: null        # default: 4 (FLUX.2 klein, step-distilled) / 20 (Wan VACE)
 backbone_guidance: null     # Wan VACE CFG scale (default 5.0); FLUX.2 klein is guidance-distilled

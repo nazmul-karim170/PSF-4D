@@ -1,0 +1,8 @@
+diffusers==0.43.0
+transformers==5.27.1
+accelerate>=1.13,<2
+huggingface-hub>=2.4,<3
+numpy>=1.26,<3
+pillow>=10,<13
+safetensors>=0.5,<1
+sentencepiece>=0.2,<1

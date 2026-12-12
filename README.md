@@ -1,23 +1,23 @@
 # PSF-4D
 
-**Edit a moving scene with a text prompt, then render the edited scene from different cameras.**
+**Edit a moving scene with Qwen-Image 2.1, then render the edited scene from different cameras.**
 
 [Watch the interactive comparisons](https://nazmul-karim170.github.io/PSF-4D/) · [Run PSF-4D locally](#run-psf-4d) · [Computers & Graphics article](https://www.sciencedirect.com/science/article/abs/pii/S0097849326001160)
 
 [![Two views of the same Coffee Martini frame, showing the original render, diffusion targets, the first Gaussian fit, and the refined 4D render](docs/assets/martini-edit-stages.webp)](https://nazmul-karim170.github.io/PSF-4D/)
 
-*“Turn him into bronze statue.” Both rows show frame 24 from the same run. The last column comes from rendering one edited 4D Gaussian scene. [Watch the synchronized camera views](https://nazmul-karim170.github.io/PSF-4D/) or [play the held-out camera render](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4).*
+*“Turn the man into a polished bronze statue.” Both rows show source frame 20 from the same Qwen run. The last column comes from rendering one edited 4D Gaussian scene. [Watch the synchronized camera views](https://nazmul-karim170.github.io/PSF-4D/) or [play the held-out camera render](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4?rev=qwen21).*
 
 ## Try an example
 
-The [browser showcase](https://nazmul-karim170.github.io/PSF-4D/) plays pre-rendered comparisons from four cameras per scene. To generate a new edit, use the CLI or [local GPU playground](#local-gpu-playground).
+The [browser showcase](https://nazmul-karim170.github.io/PSF-4D/) plays pre-rendered Qwen-Image 2.1 comparisons from four cameras per scene. [Watch the roast beef comparison video](https://nazmul-karim170.github.io/PSF-4D/media/comparison.mp4?rev=qwen21). Generate a new edit with the CLI or the [local GPU playground](#local-gpu-playground).
 
-| Scene | Instruction | Run preset |
-| --- | --- | --- |
-| Coffee Martini | Turn him into bronze statue | Full |
-| Cut Roasted Beef | Give his clothes blue color | Full |
-| Flame Steak | Turn him into Van Gogh's Painting | Full |
-| Cook Spinach | Turn him into silver statue | Camera embedding disabled |
+| Scene | Edit |
+| --- | --- |
+| Coffee Martini | Polished bronze statue |
+| Cut Roasted Beef | Royal-blue shirt |
+| Flame Steak | Van Gogh-style oil painting |
+| Cook Spinach | Shiny silver statue |
 
 ## Run PSF-4D
 
@@ -25,11 +25,12 @@ The following commands reconstruct and edit the Coffee Martini scene from scratc
 
 | Requirement | Used for |
 | --- | --- |
-| Linux, Python 3.10, NVIDIA CUDA GPU | Gaussian fitting, image diffusion, and optional scene adaptation |
+| Linux, Python 3.10, NVIDIA CUDA GPU | Scene preparation, Gaussian fitting and the main PSF-4D runner |
 | PyTorch 2.1.2 + CUDA 12.1, matching CUDA toolkit with `nvcc`, C++ compiler | Building and running the 4DGaussians CUDA extensions |
 | COLMAP, `curl`, `unzip`, Git | Downloading and preparing the camera data |
-| InstructPix2Pix weights and N3DV Coffee Martini scene | Pretrained editor and synchronized input cameras |
-| Disk space for extracted frames and intermediate tensors | The full Coffee Martini edit alone wrote about 3 GB before counting the input data, weights, and reconstruction |
+| Separate Python 3.11 or 3.12 environment, PyTorch 2.8 and Qwen-Image 2.1 weights | Frozen editor. The weights take about 33 GB of disk space. |
+| N3DV Coffee Martini scene | Synchronized input cameras |
+| Disk space for extracted frames and intermediate tensors | Scene preparation stores extracted frames and the editor exports video, tensors and an edited model |
 
 ### 1. Install the environment
 
@@ -61,9 +62,78 @@ python -c "import torch, diff_gaussian_rasterization, simple_knn._C; assert torc
 
 For an existing clone, fetch the pinned renderer and its dependencies with `git submodule update --init --recursive`.
 
-### 2. Download the base model and scene
+### 2. Install the Qwen editor and download its weights
 
-The first command downloads the required files from [InstructPix2Pix](https://huggingface.co/timbrooks/instruct-pix2pix) into the Hugging Face cache. Both the CLI and local playground can reuse that cache.
+Create the editor environment separately from the Gaussian renderer. The example uses CUDA 12.8 wheels for Qwen. The editor offloads idle components to CPU memory. [Qwen's model license](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE) limits use to non-commercial research and evaluation.
+
+```bash
+python3.12 -m venv .qwen-env
+.qwen-env/bin/python -m pip install torch==2.8.0 torchvision==0.23.0 \
+  --index-url https://download.pytorch.org/whl/cu128
+.qwen-env/bin/python -m pip install -r requirements-qwen21.txt
+
+.qwen-env/bin/python - <<'PYCODE'
+from huggingface_hub import snapshot_download
+
+print(snapshot_download(
+    "Qwen/Qwen-Image-2.1",
+    revision="d26bb61231c349cf6b7896fa83353113880e1ba3",
+    local_dir="weights/qwen-image-2.1",
+    allow_patterns=[
+        "model_index.json", "LICENSE*", "processor/*", "scheduler/*",
+        "text_encoder/*", "transformer/*", "vae/*",
+    ],
+    max_workers=6,
+))
+PYCODE
+```
+
+### 3. Download the scene
+
+```bash
+mkdir -p data/downloads data/raw/n3dv
+curl -fL --retry 3 -o data/downloads/coffee_martini.zip \
+  https://github.com/facebookresearch/Neural_3D_Video/releases/download/v1.0/coffee_martini.zip
+unzip -nq data/downloads/coffee_martini.zip -d data/raw/n3dv
+```
+
+The [official N3DV release](https://github.com/facebookresearch/Neural_3D_Video/releases/tag/v1.0) provides the 1.19 GB archive under CC BY-NC 4.0. For an existing copy, use the folder containing `cam00.mp4`, the other camera MP4s, and `poses_bounds.npy` as `RAW_SCENE`.
+
+### 4. Prepare and reconstruct the scene
+
+```bash
+ROOT="$(pwd -P)"
+RAW_SCENE="$ROOT/data/raw/n3dv/coffee_martini"
+
+(
+  cd third_party/4DGaussians
+  python "$ROOT/scripts/prepare_dynerf.py" \
+    --src "$RAW_SCENE" --out "$ROOT/data/dynerf/coffee_martini" --num_frames 60
+)
+bash scripts/reconstruct.sh data/dynerf/coffee_martini runs/recon/coffee_martini
+```
+
+Preparation extracts the first 60 synchronized frames from each source video and triangulates starting points with COLMAP. Reconstruction fits a dynamic Gaussian model to the original scene. The edit reserves camera 00 for a held-out render.
+
+### 5. Generate a 4D edit with Qwen
+
+Run from the repository root in the `psf4d` environment. The showcase preset uses 16 denoising steps for the initial pass, four synchronized training cameras and four source times. Qwen produces supervision at those cameras and times. PSF-4D fits the original dynamic Gaussians to those targets, renders them again, and repeats the fit after one refinement pass. It renders all source times and saves the edited scene. The Qwen model stays frozen.
+
+```bash
+python scripts/edit_4d.py --config configs/edit_qwen21.yaml \
+  --scene_dir data/dynerf/coffee_martini \
+  --recon runs/recon/coffee_martini --t2v none \
+  --prompt "Turn the man into a polished bronze statue. Preserve his pose, clothes shape, the countertop and the kitchen." \
+  --out runs/edits/martini-qwen21 \
+  backbone_python="$PWD/.qwen-env/bin/python" backbone_model="$PWD/weights/qwen-image-2.1"
+```
+
+Repeat the same command and output path after an interrupted run to reuse completed Qwen targets. Set `target_views` and `target_frames` to increase supervision, or use `null` to use every training view or frame. More targets increase runtime. Use `--variant wo_vcr` to skip refinement. The Qwen preset uses the progressive noise sampler in Qwen's flow-matching latent space and blends refinement targets in RGB. Use `backbone_device=cpu` to run Qwen itself in host memory. Gaussian fitting and rendering still require CUDA. Set `backbone_offload=false` to keep Qwen resident on a GPU with enough free memory.
+
+<details>
+<summary>Run the original InstructPix2Pix configuration</summary>
+
+Install the original base weights in the `psf4d` environment, fit camera conditioning once for the scene, then run the full original configuration.
 
 ```bash
 python - <<'PY'
@@ -80,59 +150,17 @@ print(snapshot_download(
 ))
 PY
 
-mkdir -p data/downloads data/raw/n3dv
-curl -fL --retry 3 -o data/downloads/coffee_martini.zip \
-  https://github.com/facebookresearch/Neural_3D_Video/releases/download/v1.0/coffee_martini.zip
-unzip -nq data/downloads/coffee_martini.zip -d data/raw/n3dv
-```
-
-The [official N3DV release](https://github.com/facebookresearch/Neural_3D_Video/releases/tag/v1.0) provides the 1.19 GB archive under CC BY-NC 4.0. For an existing copy, use the folder containing `cam00.mp4`, the other camera MP4s, and `poses_bounds.npy` as `RAW_SCENE`.
-
-### 3. Prepare and reconstruct the scene
-
-```bash
-ROOT="$(pwd -P)"
-POSES="$(find "$ROOT/data/raw/n3dv" -name poses_bounds.npy -print -quit)"
-RAW_SCENE="$(dirname "$POSES")"
-
-(
-  cd third_party/4DGaussians
-  python "$ROOT/scripts/prepare_dynerf.py" \
-    --src "$RAW_SCENE" --out "$ROOT/data/dynerf/coffee_martini" --num_frames 60
-)
-bash scripts/reconstruct.sh data/dynerf/coffee_martini runs/recon/coffee_martini
-```
-
-Preparation extracts the first 60 synchronized frames from each source video and triangulates starting points with COLMAP. Reconstruction fits a dynamic Gaussian model to the original scene. The edit reserves camera 00 for a held-out render.
-
-### 4. Generate the edit
-
-Start with a single edit-and-fit pass. This updates the 4D scene and skips camera adaptation and iterative refinement.
-
-```bash
-python scripts/edit_4d.py \
-  --scene_dir data/dynerf/coffee_martini \
-  --recon runs/recon/coffee_martini --t2v none --variant wo_vcr \
-  --prompt "Turn him into bronze statue" --out runs/edits/martini-first-pass use_camera=false
-```
-
-<details>
-<summary>Run the full preset used for the Coffee Martini figure</summary>
-
-Fit the camera conditioning once for the scene, then reuse the resulting checkpoint with new instructions.
-
-```bash
 python scripts/finetune_t2v.py \
   --scene_dir data/dynerf/coffee_martini \
   --caption "a man making a martini at a bar counter" --out runs/t2v/coffee_martini
 
-python scripts/edit_4d.py \
+python scripts/edit_4d.py --config configs/edit.yaml \
   --scene_dir data/dynerf/coffee_martini \
-  --recon runs/recon/coffee_martini --t2v runs/t2v/coffee_martini --variant full \
-  --prompt "Turn him into bronze statue" --out runs/edits/martini-full
+  --recon runs/recon/coffee_martini --t2v runs/t2v/coffee_martini \
+  --prompt "Turn him into bronze statue" --out runs/edits/martini-ip2p
 ```
 
-This release defaults to InstructPix2Pix and fits the camera encoder during scene adaptation. The full preset uses 3,000 adaptation steps, then fits the initial edit and runs three rounds of view-consistent refinement. The recorded Coffee Martini edit took about 32 minutes on one RTX A6000 after reconstruction and adaptation. See [edit settings](configs/edit.yaml), [adaptation settings](configs/finetune.yaml), and [evaluation prompts](configs/prompts/dynerf_eval.yaml).
+This repository configuration fits a camera encoder and runs three rounds of view-consistent refinement. See [edit settings](configs/edit.yaml), [adaptation settings](configs/finetune.yaml), and [evaluation prompts](configs/prompts/dynerf_eval.yaml).
 
 </details>
 
@@ -141,15 +169,15 @@ This release defaults to InstructPix2Pix and fits the camera encoder during scen
 | File in the run directory | What it contains |
 | --- | --- |
 | `renders_orig.mp4` | Synchronized camera strip rendered from the original scene |
-| `targets_l0.mp4`, `targets_l1.mp4`, … | Diffusion proposals used as supervision at each stage |
+| `targets_l0.mp4`, `targets_l1.mp4`, … | Diffusion proposals used as supervision at each stage. The Qwen preset shows sampled times. |
 | `renders_l0.mp4`, `renders_l1.mp4`, … | Camera strips rendered from successive fits of the edited 4D model. Open the highest numbered file for the final fit. |
 | `renders_test.mp4` | Final scene rendered from held-out camera 00 for N3DV |
 | `model/point_cloud/iteration_*/` | Edited Gaussian points and deformation files. Keep this directory intact for rendering. |
-| `edit_config.yaml`, `edit_log.json` | Resolved settings, prompt, preset, and elapsed times |
+| `edit_config.yaml`, `edit_log.json` | Resolved settings, prompt, sampled training cameras and source times, and elapsed times |
 
 ### Local GPU playground
 
-Prepare the scene and camera checkpoint using the full-preset steps above. Launch the browser interface from an isolated environment while keeping PSF-4D in its own Python environment.
+Prepare the scene and Qwen environment using the steps above. Launch the browser interface from an isolated environment and point it at both Python executables.
 
 ```bash
 PSF_PYTHON="$(command -v python)"
@@ -157,7 +185,7 @@ python -m venv .playground-env
 .playground-env/bin/python -m pip install -r requirements-playground.txt
 .playground-env/bin/python playground.py --backend-python "$PSF_PYTHON" \
   --scene-dir data/dynerf/coffee_martini --recon runs/recon/coffee_martini \
-  --t2v runs/t2v/coffee_martini
+  --qwen-python "$PWD/.qwen-env/bin/python" --qwen-model "$PWD/weights/qwen-image-2.1"
 ```
 
 Open [localhost:7860](http://127.0.0.1:7860). Choose a prompt or type your own. The browser shows the before-and-after camera strips when the job finishes. The edited model and job log are saved under `runs/playground/`.
@@ -167,7 +195,7 @@ Open [localhost:7860](http://127.0.0.1:7860). Choose a prompt or type your own. 
 | Step | What the implementation does |
 | --- | --- |
 | Render the source | Render the unedited Gaussians at the same times from the scene's training cameras. [`gs4d.py`](psf4d/gs4d.py) |
-| Propose edits that agree | Adjacent Noise Modulation correlates the noise for nearby frames. Cross-view Noise Modulation shares part of the noise across cameras. The editor can also use a learned camera embedding. These signals help the same appearance edit carry across time and views. [`noise.py`](psf4d/noise.py) · [`editor.py`](psf4d/editor.py) |
+| Propose edits that agree | Adjacent Noise Modulation correlates the noise for nearby frames. Cross-view Noise Modulation shares part of the noise across cameras. The InstructPix2Pix configuration can also use a learned camera embedding. These signals help the same appearance edit carry across time and views. [`noise.py`](psf4d/noise.py) · [Qwen adapter](psf4d/backbones/qwen21.py) |
 | Write the edit into Gaussians | Fit one dynamic Gaussian model to all the edited targets, then render it to see how the edit looks from each camera. [`gs4d.py`](psf4d/gs4d.py) |
 | Refine from the new renders | Use renders from the latest fit as the starting point for the next set of diffusion targets. Fit again, then save the final model and render the held-out camera. [`edit_4d.py`](scripts/edit_4d.py) |
 

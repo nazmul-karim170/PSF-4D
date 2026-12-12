@@ -19,17 +19,24 @@ def main():
     args = ap.parse_args()
     job = torch.load(args.job)
     t0 = time.time()
-    torch.cuda.reset_peak_memory_stats()
+    device = job.get("device", "cuda")
+    if device == "cuda":
+        torch.cuda.reset_peak_memory_stats()
     if job["backbone"] == "flux2-klein":
         from .flux2 import Flux2KleinBackbone as B
+    elif job["backbone"] == "qwen21":
+        from .qwen21 import Qwen21Backbone as B
     elif job["backbone"] == "wan-vace":
         from .wan_vace import WanVaceBackbone as B
     else:
         raise ValueError(job["backbone"])
-    bb = B(model=job.get("model"))
+    kwargs = {"model": job.get("model")}
+    if job["backbone"] == "qwen21":
+        kwargs.update(device=device, offload=job.get("offload", True))
+    bb = B(**kwargs)
     targets = bb.edit_views(job)
     torch.save({"targets": targets, "seconds": time.time() - t0,
-                "peak_vram_gb": torch.cuda.max_memory_allocated() / 2 ** 30}, args.out)
+                "peak_vram_gb": torch.cuda.max_memory_allocated() / 2 ** 30 if device == "cuda" else 0.0}, args.out)
 
 
 if __name__ == "__main__":

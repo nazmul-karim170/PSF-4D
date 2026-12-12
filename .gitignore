@@ -7,3 +7,6 @@ output/
 *.pth
 *.ckpt
 .playground-env/
+
+.qwen-env/
+weights/
