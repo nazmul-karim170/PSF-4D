@@ -35,6 +35,10 @@ def main():
     ap.add_argument("overrides", nargs="*", help="key=value overrides passed to edit_4d.py")
     args = ap.parse_args()
     P = OmegaConf.load(os.path.join(ROOT, args.prompts))
+    D = P.get("scene_defaults", {})
+    scene_over = list(D.get("overrides", []))
+    ft_over = list(D.get("finetune_overrides", []))
+    recon_cfg = D.get("recon_config", "configs/4dgs/dynerf.py")
     data, runs = os.path.abspath(args.data), os.path.abspath(args.runs)
     os.makedirs(os.path.join(runs, "logs"), exist_ok=True)
     py = sys.executable
@@ -44,7 +48,8 @@ def main():
         scene_dir = os.path.join(data, e.scene)
         recon = os.path.join(runs, "recon", e.scene)
         if not os.path.isdir(os.path.join(recon, "point_cloud", "iteration_2000")):
-            if not sh(["bash", "scripts/reconstruct.sh", scene_dir, recon], os.path.join(runs, "logs", f"recon_{e.scene}.log")):
+            if not sh(["bash", "scripts/reconstruct.sh", scene_dir, recon, recon_cfg],
+                      os.path.join(runs, "logs", f"recon_{e.scene}.log")):
                 continue
         ft_cfg = OmegaConf.load(os.path.join(ROOT, "configs/finetune.yaml"))
         for variant in args.variants:
@@ -55,7 +60,7 @@ def main():
             elif not os.path.exists(os.path.join(t2v, "unet_trainable.pt")) or \
                     json.load(open(os.path.join(t2v, "psf4d_t2v.json"))).get("step", 0) < ft_cfg.max_steps:
                 ok = sh([py, "scripts/finetune_t2v.py", "--scene_dir", scene_dir, "--caption", P.scenes[e.scene].caption,
-                         "--out", t2v, f"use_camera={str(cam).lower()}"],
+                         "--out", t2v, f"use_camera={str(cam).lower()}"] + ft_over,
                         os.path.join(runs, "logs", f"t2v_{os.path.basename(t2v)}.log"))
                 if not ok:
                     continue
@@ -63,7 +68,7 @@ def main():
             if not os.path.exists(os.path.join(out, "final.pt")):
                 ok = sh([py, "scripts/edit_4d.py", "--config", args.edit_config, "--scene_dir", scene_dir,
                          "--recon", recon, "--t2v", t2v, "--prompt", e.instruction, "--out", out,
-                         "--variant", variant] + args.overrides,
+                         "--variant", variant] + scene_over + args.overrides,
                         os.path.join(runs, "logs", f"edit_{e.id}_{variant}{args.tag}.log"))
                 if not ok:
                     continue

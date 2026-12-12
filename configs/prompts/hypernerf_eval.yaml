@@ -1,0 +1,44 @@
+# HyperNeRF (monocular, vrig left camera) evaluation edits.
+# Each scene's training sequence is cut into pseudo-views of `segment_len` frames.
+scene_defaults:
+  recon_config: configs/4dgs/hypernerf.py
+  overrides: [width=384, height=704, gs_width=536, gs_height=960, gs_config=configs/4dgs/hypernerf.py, num_frames=192]
+  finetune_overrides: [width=384, height=704, num_frames=192]
+scenes:
+  vrig-chicken: {caption: "a hand moving a toy chicken on a table"}
+  vrig-3dprinter: {caption: "a 3D printer printing on a desk"}
+  vrig-peel-banana: {caption: "hands peeling a banana"}
+  broom2: {caption: "a broom sweeping the floor"}
+edits:
+  - id: chicken_gold
+    scene: vrig-chicken
+    instruction: "Turn the chicken into a golden statue"
+    target_text: "a golden statue of a toy chicken on a table"
+  - id: chicken_vangogh
+    scene: vrig-chicken
+    instruction: "Make it a Van Gogh painting"
+    target_text: "a Van Gogh painting of a toy chicken on a table"
+  - id: printer_fauvism
+    scene: vrig-3dprinter
+    instruction: "Make it a Fauvism painting"
+    target_text: "a Fauvism painting of a 3D printer"
+  - id: printer_cartoon
+    scene: vrig-3dprinter
+    instruction: "Turn it into a cartoon"
+    target_text: "a cartoon of a 3D printer"
+  - id: banana_cucumber
+    scene: vrig-peel-banana
+    instruction: "Turn the banana into a cucumber"
+    target_text: "hands peeling a cucumber"
+  - id: banana_anime
+    scene: vrig-peel-banana
+    instruction: "Make it an anime drawing"
+    target_text: "an anime drawing of hands peeling a banana"
+  - id: broom_hopper
+    scene: broom2
+    instruction: "Make it an Edward Hopper painting"
+    target_text: "an Edward Hopper painting of a broom on a floor"
+  - id: broom_bronze
+    scene: broom2
+    instruction: "Turn the broom into bronze"
+    target_text: "a bronze broom on a floor"
