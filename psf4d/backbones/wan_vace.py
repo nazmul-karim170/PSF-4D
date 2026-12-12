@@ -68,7 +68,8 @@ class WanVaceBackbone:
         guidance = job.get("guidance") or 5.0
         N = job.get("num_steps") or 20
         layers = p.transformer.config.vace_layers
-        scale = torch.ones(len(layers), device=self.device, dtype=p.transformer.dtype)
+        scale = torch.full((len(layers),), float(job.get("context_scale") or 1.0), device=self.device,
+                           dtype=p.transformer.dtype)
 
         lf, h, w = (Fp - 1) // 4 + 1, H // 8, W // 8
         g = torch.Generator(device=self.device).manual_seed(job["seed"])

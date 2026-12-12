@@ -33,3 +33,4 @@ backbone_python: python     # interpreter of the environment with requirements-b
 backbone_model: null        # default: black-forest-labs/FLUX.2-klein-4B / Wan-AI/Wan2.1-VACE-1.3B-diffusers
 backbone_steps: null        # default: 4 (FLUX.2 klein, step-distilled) / 20 (Wan VACE)
 backbone_guidance: null     # Wan VACE CFG scale (default 5.0); FLUX.2 klein is guidance-distilled
+backbone_context_scale: null  # Wan VACE context (rendered video) strength, default 1.0

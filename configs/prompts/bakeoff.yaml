@@ -1,0 +1,13 @@
+# Backbone comparison: 2 DyNeRF scenes x 4 edits (4 of them shared with dynerf_eval.yaml).
+scenes:
+  cook_spinach: {caption: "a man cooking spinach in a kitchen"}
+  cut_roasted_beef: {caption: "a man cutting roasted beef in a kitchen"}
+edits:
+  - {id: spinach_silver, scene: cook_spinach, instruction: "Turn him into silver statue", target_text: "a silver statue of a man cooking in a kitchen"}
+  - {id: spinach_fauvism, scene: cook_spinach, instruction: "Make it a Fauvism painting", target_text: "a Fauvism painting of a man cooking in a kitchen"}
+  - {id: spinach_vangogh, scene: cook_spinach, instruction: "Make it a Van Gogh painting", target_text: "a Van Gogh painting of a man cooking in a kitchen"}
+  - {id: spinach_marble, scene: cook_spinach, instruction: "Turn him into a marble statue", target_text: "a marble statue of a man cooking in a kitchen"}
+  - {id: beef_blue_clothes, scene: cut_roasted_beef, instruction: "Give his clothes blue color", target_text: "a man wearing blue clothes cutting roasted beef in a kitchen"}
+  - {id: beef_cap_clothes, scene: cut_roasted_beef, instruction: "Give him a green cap and blue clothes", target_text: "a man wearing a green cap and blue clothes cutting roasted beef in a kitchen"}
+  - {id: beef_bronze, scene: cut_roasted_beef, instruction: "Turn him into bronze statue", target_text: "a bronze statue of a man cutting roasted beef in a kitchen"}
+  - {id: beef_hopper, scene: cut_roasted_beef, instruction: "Make it an Edward Hopper painting", target_text: "an Edward Hopper painting of a man cutting roasted beef in a kitchen"}

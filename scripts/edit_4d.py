@@ -52,7 +52,7 @@ def edit_round_backbone(renders, cond_renders, prompt, cfg, strength, seed, omeg
     job = dict(backbone=cfg.backbone, renders=renders, cond=cond_renders, prompt=prompt, strength=strength,
                omega=omega, seed=seed, use_anm=cfg.use_anm, use_cnm=cfg.use_cnm, gamma=cfg.gamma, lam=cfg.lam,
                window=cfg.window, num_steps=cfg.get("backbone_steps"), guidance=cfg.get("backbone_guidance"),
-               model=cfg.get("backbone_model"))
+               model=cfg.get("backbone_model"), context_scale=cfg.get("backbone_context_scale"))
     with tempfile.TemporaryDirectory(dir=cfg.get("tmp_dir")) as tmp:
         torch.save(job, os.path.join(tmp, "job.pt"))
         env = dict(os.environ, PYTHONPATH=root)
