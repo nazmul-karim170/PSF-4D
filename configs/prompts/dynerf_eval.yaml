@@ -1,0 +1,43 @@
+# DyNeRF / N3DV evaluation edits (8 prompts, as in the Table 2 setting).
+# caption: scene description C_T used for scene-specific T2V adaptation.
+# instruction: editing prompt given to PSF-4D.
+# target_text: description of the edited scene, used for CLIP-S.
+scenes:
+  coffee_martini: {caption: "a man making a martini at a bar counter"}
+  cook_spinach: {caption: "a man cooking spinach in a kitchen"}
+  cut_roasted_beef: {caption: "a man cutting roasted beef in a kitchen"}
+  flame_steak: {caption: "a man searing a steak with a blowtorch in a kitchen"}
+  sear_steak: {caption: "a man searing a steak in a pan in a kitchen"}
+edits:
+  - id: beef_blue_clothes
+    scene: cut_roasted_beef
+    instruction: "Give his clothes blue color"
+    target_text: "a man wearing blue clothes cutting roasted beef in a kitchen"
+  - id: martini_bronze
+    scene: coffee_martini
+    instruction: "Turn him into bronze statue"
+    target_text: "a bronze statue of a man making a martini at a bar"
+  - id: flame_vangogh
+    scene: flame_steak
+    instruction: "Turn him into Van Gogh's Painting"
+    target_text: "a Van Gogh painting of a man cooking a steak in a kitchen"
+  - id: spinach_silver
+    scene: cook_spinach
+    instruction: "Turn him into silver statue"
+    target_text: "a silver statue of a man cooking in a kitchen"
+  - id: sear_anime
+    scene: sear_steak
+    instruction: "Turn him into an Anime hero"
+    target_text: "an anime hero cooking a steak in a kitchen"
+  - id: spinach_fauvism
+    scene: cook_spinach
+    instruction: "Make it a Fauvism painting"
+    target_text: "a Fauvism painting of a man cooking in a kitchen"
+  - id: martini_cartoon
+    scene: coffee_martini
+    instruction: "Turn him into cartoon"
+    target_text: "a cartoon of a man making a martini at a bar"
+  - id: beef_cap_clothes
+    scene: cut_roasted_beef
+    instruction: "Give him a green cap and blue clothes"
+    target_text: "a man wearing a green cap and blue clothes cutting roasted beef in a kitchen"

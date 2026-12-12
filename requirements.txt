@@ -1,11 +1,32 @@
-torch==1.13.1
-torchvision==0.14.1
-torchaudio==0.13.1
-mmcv==1.6.0
-matplotlib
-argparse
-lpips
-plyfile
-pytorch_msssim
-open3d
-imageio[ffmpeg]
+# Install PyTorch first (CUDA 12.1 wheels):
+#   pip install torch==2.1.2 torchvision==0.16.2 xformers==0.0.23.post1 --index-url https://download.pytorch.org/whl/cu121
+setuptools==69.5.1
+ninja==1.13.2
+numpy==1.26.4
+diffusers==0.11.1
+transformers==4.30.2
+tokenizers==0.13.3
+huggingface-hub==0.25.2
+accelerate==0.21.0
+safetensors==0.4.2
+omegaconf==2.3.0
+einops==0.7.0
+ftfy==6.2.0
+decord==0.6.0
+imageio==2.34.0
+imageio-ffmpeg==0.4.9
+opencv-python-headless==4.9.0.80
+pillow==12.2.0
+scipy==1.12.0
+scikit-image==0.22.0
+matplotlib==3.8.4
+tqdm==4.67.1
+tensorboard==2.16.2
+# 4DGaussians backbone
+plyfile==1.0.3
+open3d==0.18.0
+mmengine==0.10.4
+pytorch-msssim==1.0.0
+lpips==0.1.4
+# evaluation
+clean-fid==0.1.35

@@ -1,0 +1,29 @@
+# Scene-specific adaptation of the T2V model (Sec. 3.3). ~3000 iterations per scene.
+base_model: timbrooks/instruct-pix2pix
+seed: 0
+width: 512
+height: 384
+num_frames: 60          # frames per view used for the scene
+clip_length: 8          # frames per training clip
+views_per_batch: 2      # views sharing the CNM component in one batch
+window: 4               # w: frames per noise window
+gamma: 0.65             # ANM temporal correlation (Sec. 4.3)
+lam: 0.7                # CNM shared/individual balance (Sec. 4.3)
+use_anm: true
+use_cnm: true
+use_camera: true        # view-aware position encoding (VPE)
+max_steps: 3000
+lr: 3.0e-5              # Tune-A-Video modules
+camera_lr: 1.0e-4       # camera encoder
+weight_decay: 1.0e-2
+cond_dropout: 0.05
+gradient_checkpointing: true
+save_every: 1000
+image_cond_dropout: 1.0  # probability of dropping the image condition I during adaptation.
+                         # With I equal to the target video the editor learns to copy its input and
+                         # stops following instructions, so adaptation uses the text/camera path only.
+adapt_text: caption     # C_T during adaptation: scene caption | null (empty instruction)
+# UNet modules adapted together with the camera encoder Phi. Tune-A-Video's set is
+# [attn1.to_q, attn2.to_q, attn_temp]; adapting them on reconstruction pairs weakened
+# instruction following in our runs, so by default only Phi is adapted.
+trainable_modules: []
