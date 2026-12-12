@@ -9,7 +9,7 @@ num_steps: 10           # DDIM steps for a full-noise pass
 text_scale: 7.5
 image_scale: 1.5
 init_strength: 1.0      # noise level of the initialisation step (fraction of T)
-refine_strength: 0.6    # noise level of each refinement step
+refine_strength: 0.4    # noise level of each refinement step
 window: 4               # w
 gamma: 0.65             # ANM
 lam: 0.7                # CNM
@@ -19,7 +19,7 @@ use_camera: true        # VPE
 refine_steps: 3         # L
 omega_start: 0.9        # omega_1
 omega_end: 0.6          # omega_L
-refine_image_cond: edited   # after l = 0 only edited renders are used (Fig. 2)
+refine_image_cond: original # image condition I during refinement: original | edited (renders of the edited model)
 gs_start_iteration: 12000   # the unedited model was trained for 12k iterations
 gs_iters_init: 4000         # editing adds 10k 4DGS iterations in total
 gs_iters_refine: 2000
