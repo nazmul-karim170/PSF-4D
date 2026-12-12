@@ -9,5 +9,5 @@ target_views: 4
 target_frames: 4
 gs_iters_init: 1200
 gs_iters_refine: 600
-refine_steps: 1
+refine_steps: 0
 save_stage0: false

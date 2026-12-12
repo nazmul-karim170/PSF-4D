@@ -4,13 +4,13 @@
 
 [Watch the interactive comparisons](https://nazmul-karim170.github.io/PSF-4D/) · [Industry applications](#industry-applications) · [Run PSF-4D locally](#run-psf-4d) · [Computers & Graphics article](https://www.sciencedirect.com/science/article/abs/pii/S0097849326001160)
 
-[![Initial and final Qwen edit targets at Coffee Martini frame 20, shown from cameras 01 and 13](docs/assets/martini-edit-stages.webp)](https://nazmul-karim170.github.io/PSF-4D/)
+[![Original and edited Coffee Martini scene at frame 20, rendered from cameras 01 and 13](docs/assets/martini-edit-stages.webp)](https://nazmul-karim170.github.io/PSF-4D/)
 
-*“Turn the man into a polished bronze statue.” The two columns show the initial and final Qwen targets at source frame 20. These images supervise the Gaussian fits. [See the refinement audit](#refinement-audit). [Watch the synchronized camera views](https://nazmul-karim170.github.io/PSF-4D/) or [play the held-out camera render](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4?rev=qwen21).*
+*“Turn the man into a polished bronze statue.” The two columns show the original and edited 4D scene at source frame 20. PSF-4D fits the edited Gaussians once to the Qwen targets. [Watch the synchronized camera views](https://nazmul-karim170.github.io/PSF-4D/) or [play the held-out camera render](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4?rev=qwen21-first-fit).*
 
 ## Try an example
 
-The [browser showcase](https://nazmul-karim170.github.io/PSF-4D/) plays pre-rendered Qwen-Image 2.1 comparisons from four cameras per scene. [Watch the roast beef comparison video](https://nazmul-karim170.github.io/PSF-4D/media/comparison.mp4?rev=qwen21). Generate a new edit with the CLI or the [local GPU playground](#local-gpu-playground).
+The [browser showcase](https://nazmul-karim170.github.io/PSF-4D/) plays pre-rendered Qwen-Image 2.1 comparisons from four cameras per scene. [Watch the roast beef comparison video](https://nazmul-karim170.github.io/PSF-4D/media/comparison.mp4?rev=qwen21-first-fit). Generate a new edit with the CLI or the [local GPU playground](#local-gpu-playground).
 
 | Scene | Edit |
 | --- | --- |
@@ -19,32 +19,16 @@ The [browser showcase](https://nazmul-karim170.github.io/PSF-4D/) plays pre-rend
 | Flame Steak | Van Gogh-style oil painting |
 | Cook Spinach | Shiny silver statue |
 
-## Refinement audit
-
-Each cell shows the **first Gaussian fit → refined Gaussian fit** on the four Qwen showcase scenes. PSNR, SSIM, and AlexNet LPIPS use the same initial Qwen targets as the reference for both fits, with four cameras and four sampled times per scene. Held-out CLIP is the mean ViT-L/14 cosine similarity to an edit caption over 12 frames from camera 00.
-
-| Scene | PSNR ↑ (dB) | SSIM ↑ | LPIPS ↓ | Held-out CLIP ↑ |
-| --- | ---: | ---: | ---: | ---: |
-| Coffee Martini | 26.90 → 25.38 | 0.914 → 0.872 | 0.064 → 0.111 | 0.2665 → 0.2754 |
-| Cut Roasted Beef | 28.50 → 27.25 | 0.924 → 0.897 | 0.045 → 0.074 | 0.2584 → 0.2657 |
-| Flame Steak | 28.18 → 24.20 | 0.859 → 0.686 | 0.098 → 0.214 | 0.2748 → 0.2478 |
-| Cook Spinach | 27.71 → 25.39 | 0.912 → 0.859 | 0.067 → 0.116 | 0.2780 → 0.2850 |
-| **Mean** | **27.82 → 25.56** | **0.902 → 0.829** | **0.069 → 0.129** | **0.2694 → 0.2685** |
-
-Refinement reduced fidelity to the initial targets in all four scenes. The final targets themselves had 13–37% weaker average luminance gradients, consistent with the softer details in the comparison figure. Held-out text alignment improved on the three localized edits and dropped on Flame Steak, the stylization example.
-
-Against the **updated** Qwen targets, mean PSNR rose from 27.90 to 31.09 dB. That measures how closely the refined scene matches its new supervision. For a repeat comparison, run the Qwen preset with `save_stage0=true` to retain the uncompressed first-fit renders and initial targets.
-
 ## Industry applications
 
 PSF-4D gives a team one edited moving scene it can render from multiple cameras. The demos below illustrate workflows that start with a synchronized multiview capture.
 
 | Workflow | What a team could try | Demo |
 | --- | --- | --- |
-| VFX and virtual production | Review a wardrobe color change across camera angles during look development. | [Blue-shirt comparison](https://nazmul-karim170.github.io/PSF-4D/media/comparison.mp4?rev=qwen21) |
-| Immersive exhibits and XR | Restyle a captured performance and render the new look from viewpoints chosen for the experience. | [Painterly kitchen render](https://nazmul-karim170.github.io/PSF-4D/media/flame-1-after.mp4?rev=qwen21) |
-| Digital human look development | Preview a surface treatment on a moving performer and inspect it from a camera held out of the edit fit. | [Bronze treatment from the held-out camera](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4?rev=qwen21) |
-| Computer vision evaluation | Compare model predictions on original and edited renders at matched camera poses and times to test sensitivity to appearance changes. | [Original](https://nazmul-karim170.github.io/PSF-4D/media/spinach-1-before.mp4?rev=qwen21) · [Silver treatment](https://nazmul-karim170.github.io/PSF-4D/media/spinach-1-after.mp4?rev=qwen21) |
+| VFX and virtual production | Review a wardrobe color change across camera angles during look development. | [Blue-shirt comparison](https://nazmul-karim170.github.io/PSF-4D/media/comparison.mp4?rev=qwen21-first-fit) |
+| Immersive exhibits and XR | Restyle a captured performance and render the new look from viewpoints chosen for the experience. | [Painterly kitchen render](https://nazmul-karim170.github.io/PSF-4D/media/flame-1-after.mp4?rev=qwen21-first-fit) |
+| Digital human look development | Preview a surface treatment on a moving performer and inspect it from a camera held out of the edit fit. | [Bronze treatment from the held-out camera](https://nazmul-karim170.github.io/PSF-4D/media/martini-held-out.mp4?rev=qwen21-first-fit) |
+| Computer vision evaluation | Compare model predictions on original and edited renders at matched camera poses and times to test sensitivity to appearance changes. | [Original](https://nazmul-karim170.github.io/PSF-4D/media/spinach-1-before.mp4?rev=qwen21-first-fit) · [Silver treatment](https://nazmul-karim170.github.io/PSF-4D/media/spinach-1-after.mp4?rev=qwen21-first-fit) |
 
 The showcase uses Qwen-Image 2.1, which requires a separate license for commercial use. The sample footage is available under CC BY-NC 4.0. [Qwen license](https://huggingface.co/Qwen/Qwen-Image-2.1/blob/main/LICENSE) · [N3DV dataset terms](https://github.com/facebookresearch/Neural_3D_Video/blob/main/LICENSE)
 
@@ -146,18 +130,18 @@ Preparation extracts the first 60 synchronized frames from each source video and
 
 ### 5. Generate a 4D edit with Qwen
 
-Run from the repository root in the `psf4d` environment. The showcase preset uses 16 denoising steps for the initial pass, four synchronized training cameras and four source times. Qwen produces supervision at those cameras and times. PSF-4D fits the original dynamic Gaussians to those targets, renders them again, and repeats the fit after one refinement pass. It renders all source times and saves the edited scene. The Qwen model stays frozen.
+Run from the repository root in the `psf4d` environment. The showcase preset uses 16 denoising steps, four synchronized training cameras and four source times. Qwen produces the edit targets at those cameras and times. PSF-4D fits the dynamic Gaussians once, renders all source times, and saves the edited scene. The Qwen model stays frozen.
 
 ```bash
 python scripts/edit_4d.py --config configs/edit_qwen21.yaml \
   --scene_dir data/dynerf/coffee_martini \
   --recon runs/recon/coffee_martini --t2v none \
   --prompt "Turn the man into a polished bronze statue. Preserve his pose, clothes shape, the countertop and the kitchen." \
-  --out runs/edits/martini-qwen21 \
+  --out runs/edits/martini-qwen21-first-fit \
   backbone_python="$PWD/.qwen-env/bin/python" backbone_model="$PWD/weights/qwen-image-2.1"
 ```
 
-Repeat the same command and output path after an interrupted run to reuse completed Qwen targets. Set `target_views` and `target_frames` to increase supervision, or use `null` to use every training view or frame. More targets increase runtime. Use `--variant wo_vcr` to skip refinement. The Qwen preset uses the progressive noise sampler in Qwen's flow-matching latent space and blends refinement targets in RGB. Use `backbone_device=cpu` to run Qwen itself in host memory. Gaussian fitting and rendering still require CUDA. Set `backbone_offload=false` to keep Qwen resident on a GPU with enough free memory.
+Repeat the same command and output path after an interrupted run to reuse completed Qwen targets. Set `target_views` and `target_frames` to increase supervision, or use `null` to use every training view or frame. More targets increase runtime. The Qwen preset uses the progressive noise sampler in Qwen's flow-matching latent space. Use `backbone_device=cpu` to run Qwen itself in host memory. Gaussian fitting and rendering still require CUDA. Set `backbone_offload=false` to keep Qwen resident on a GPU with enough free memory.
 
 <details>
 <summary>Run the original InstructPix2Pix configuration</summary>
@@ -198,8 +182,8 @@ This repository configuration fits a camera encoder and runs three rounds of vie
 | File in the run directory | What it contains |
 | --- | --- |
 | `renders_orig.mp4` | Synchronized camera strip rendered from the original scene |
-| `targets_l0.mp4`, `targets_l1.mp4`, … | Diffusion proposals used as supervision at each stage. The Qwen preset shows sampled times. |
-| `renders_l0.mp4`, `renders_l1.mp4`, … | Camera strips rendered from successive fits of the edited 4D model. Open the highest numbered file for the final fit. |
+| `targets_l0.mp4` | Qwen edit targets at the sampled times. |
+| `renders_l0.mp4` | Final camera strip rendered from the edited 4D model across all source times. |
 | `renders_test.mp4` | Final scene rendered from held-out camera 00 for N3DV |
 | `model/point_cloud/iteration_*/` | Edited Gaussian points and deformation files. Keep this directory intact for rendering. |
 | `edit_config.yaml`, `edit_log.json` | Resolved settings, prompt, sampled training cameras and source times, and elapsed times |
@@ -226,7 +210,7 @@ Open [localhost:7860](http://127.0.0.1:7860). Choose a prompt or type your own. 
 | Render the source | Render the unedited Gaussians at the same times from the scene's training cameras. [`gs4d.py`](psf4d/gs4d.py) |
 | Propose edits that agree | The auto-regressive noise model (ANM) correlates noise across consecutive frame windows. The cross-view noise model (CNM) shares part of the noise across cameras. The InstructPix2Pix configuration can also use a learned camera embedding. These signals help the same appearance edit carry across time and views. [`noise.py`](psf4d/noise.py) · [Qwen adapter](psf4d/backbones/qwen21.py) |
 | Write the edit into Gaussians | Fit one dynamic Gaussian model to all the edited targets, then render it to see how the edit looks from each camera. [`gs4d.py`](psf4d/gs4d.py) |
-| Refine from the new renders | Use renders from the latest fit as the starting point for the next set of diffusion targets. Fit again, then save the final model and render the held-out camera. [`edit_4d.py`](scripts/edit_4d.py) |
+| Export the edit | Save the fitted Gaussian model and render the held-out camera. [`edit_4d.py`](scripts/edit_4d.py) |
 
 ## Citation
 

@@ -130,7 +130,7 @@ elements.scrub.addEventListener("input", () => jump(Number(elements.scrub.value)
 before.addEventListener("timeupdate", updateClock);
 for (const video of videos) video.addEventListener("ended", pause);
 
-fetch("./examples.json?rev=qwen21").then(response => {
+fetch("./examples.json?rev=qwen21-first-fit").then(response => {
   if (!response.ok) throw new Error("Missing example catalog");
   return response.json();
 }).then(data => {
