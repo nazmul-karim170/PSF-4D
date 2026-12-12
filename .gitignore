@@ -6,3 +6,4 @@ output/
 *.pt
 *.pth
 *.ckpt
+.playground-env/

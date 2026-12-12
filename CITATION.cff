@@ -1,43 +1,45 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite the paper below."
-title: "PSF-4D: A Progressive Sampling Framework for View-Consistent 4D Editing"
+message: "Please cite the journal article if you use PSF-4D."
+title: "PSF-4D"
 type: software
 authors:
   - family-names: Iqbal
     given-names: Hasan
   - family-names: Karim
     given-names: Nazmul
-  - family-names: Khalid
-    given-names: Umar
   - family-names: Farooq
     given-names: Azib
-  - family-names: Zhong
-    given-names: Zichun
+  - family-names: Khalid
+    given-names: Umar
   - family-names: Chen
     given-names: Chen
+  - family-names: Zhang
+    given-names: Zichun
   - family-names: Hua
     given-names: Jing
-repository-code: "https://github.com/nazmul-karim170/SPF-4D"
+repository-code: "https://github.com/nazmul-karim170/PSF-4D"
 license: Apache-2.0
-keywords: [4D editing, dynamic scenes, diffusion models, gaussian splatting, video editing]
 preferred-citation:
   type: article
-  title: "PSF-4D: A Progressive Sampling Framework for View-Consistent 4D Editing"
+  title: "PSF-4D: A progressive sampling framework for view-consistent 4D editing"
   authors:
     - family-names: Iqbal
       given-names: Hasan
     - family-names: Karim
       given-names: Nazmul
-    - family-names: Khalid
-      given-names: Umar
     - family-names: Farooq
       given-names: Azib
-    - family-names: Zhong
-      given-names: Zichun
+    - family-names: Khalid
+      given-names: Umar
     - family-names: Chen
       given-names: Chen
+    - family-names: Zhang
+      given-names: Zichun
     - family-names: Hua
       given-names: Jing
   journal: "Computers & Graphics"
+  volume: 138
+  start: 104645
   year: 2026
   doi: "10.1016/j.cag.2026.104645"
+  url: "https://www.sciencedirect.com/science/article/abs/pii/S0097849326001160"
